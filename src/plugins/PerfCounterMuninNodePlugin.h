@@ -15,8 +15,8 @@ public:
   static const char *SectionPrefix;
 private:
   bool OpenCounter();
-  const TCHAR *PerfCounterMuninNodePlugin::GetPdhCounterLocalizedName(const TCHAR *englishName);
-  const TCHAR *PerfCounterMuninNodePlugin::GetPdhCounterEnglishName(const TCHAR *englishName);
+  const TCHAR *GetPdhCounterLocalizedName(const TCHAR *englishName);
+  const TCHAR *GetPdhCounterEnglishName(const TCHAR *englishName);
 
   bool m_Loaded;
   std::string m_SectionName;

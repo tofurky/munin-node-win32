@@ -18,7 +18,7 @@ VERSION HISTORY:
 */
 /////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "verinfo.h"
 
 /////////////////////////////////////////////////////////////////////////////
@@ -353,8 +353,8 @@ BOOL CFileVersionInfo::GetCPName( IN  WORD	   wCP,
 	switch ( wCP )
 	{
 		case VI_CP_ASCII:	 *ppszName = _T( "7-bit ASCII" );				break;
-		case VI_CP_JAPAN:	 *ppszName = _T( "Japan (Shift – JIS X-0208)" );break;
-		case VI_CP_KOREA:	 *ppszName = _T( "Korea (Shift – KSC 5601)" );	break;
+		case VI_CP_JAPAN:	 *ppszName = _T( "Japan (Shift â€“ JIS X-0208)" );break;
+		case VI_CP_KOREA:	 *ppszName = _T( "Korea (Shift â€“ KSC 5601)" );	break;
 		case VI_CP_TAIWAN:	 *ppszName = _T( "Taiwan (Big5)" );				break;
 		case VI_CP_UNICODE:	 *ppszName = _T( "Unicode" );					break;
 		case VI_CP_LATIN2:	 *ppszName = _T( "Latin-2 (Eastern European)" );break;

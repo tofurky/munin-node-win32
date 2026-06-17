@@ -24,7 +24,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 // this file does not need any MFC 
-#include "stdafx.h"
+#include "StdAfx.h"
 
 #include "XEventLog.h"
 

@@ -14,8 +14,8 @@
 #ifdef _DEBUG
 #define _CRTDBG_MAP_ALLOC 
 #include <stdlib.h>
-#include <crtdbg.h>
 #endif
+#include <crtdbg.h>
 
 // C Includes
 #include <stdlib.h>
@@ -29,10 +29,10 @@
 #include <windows.h>
 #include <process.h>
 #include <tchar.h>
-#include <PDHMsg.h>
+#include <pdhmsg.h>
 #include <netfw.h>
 #include <msi.h>
-#include <Shlwapi.h>
+#include <shlwapi.h>
 
 // C++ Includes
 #include <string>
@@ -40,8 +40,8 @@
 #include <map>
 
 // Includes for plugins
-#include <Pdh.h>
-#include <Tlhelp32.h>
-#include <Iphlpapi.h>
-#include <DelayImp.h>
+#include <pdh.h>
+#include <tlhelp32.h>
+#include <iphlpapi.h>
+#include <delayimp.h>
  

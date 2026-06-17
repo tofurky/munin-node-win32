@@ -19,9 +19,8 @@
 
 #include "StdAfx.h"
 #include "CpuMuninNodePlugin.h"
-#include <Windows.h>
+#include <windows.h>
 #include <stdio.h>
-#include <atlstr.h>
 #include <iostream>
 
 #define SystemBasicInformation 0
@@ -50,8 +49,6 @@ CpuMuninNodePlugin::~CpuMuninNodePlugin()
 
 void CpuMuninNodePlugin::CalculateCpuLoad()
 {
-    CString  ProcessorHeadroomPercentage;
-
     FILETIME IdleTime, KernelTime, UserTime;
     static unsigned long long PrevTotal = 0;
     static unsigned long long PrevIdle = 0;

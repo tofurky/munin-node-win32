@@ -2,7 +2,7 @@
 #include "../../core/MuninNodePlugin.h"
 #include <vector>
 #include <string>
-#include <PDHMsg.h>
+#include <pdhmsg.h>
 
 class DiskTimeMuninNodePlugin : public MuninNodePlugin
 {

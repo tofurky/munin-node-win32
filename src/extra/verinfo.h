@@ -28,24 +28,24 @@ VERSION HISTORY:
 /////////////////////////////////////////////////////////////////////////////
 
 #ifndef	_INC_SHLWAPI
-	#include < Shlwapi.h >
+	#include <shlwapi.h>
 #endif
 #pragma comment( lib, "shlwapi.lib" )
 
 #ifndef VER_H
-	#include < WinVer.h >
+	#include <winver.h>
 #endif
 #pragma comment( lib, "Version.lib " )
 
 #ifndef _T
 	#ifndef _INC_TCHAR
-		#include < TChar.h >
+		#include <tchar.h>
 	#endif
 #endif
 
 #ifndef	ASSERT
 	#ifndef _INC_CRTDBG
-		#include < CrtDbg.h >
+		#include <crtdbg.h>
 	#endif
 	#define ASSERT( x )			_ASSERTE( x )
 #endif

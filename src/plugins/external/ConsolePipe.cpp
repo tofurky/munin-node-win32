@@ -1,6 +1,6 @@
 
-#include "stdafx.h"
-#include "ConsolePipe.h"
+#include "StdAfx.h"
+#include "consolePipe.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -74,11 +74,9 @@ void CConsolePipe::Term() {
 	}
 }
 
-// at most one console is attached per process, this tests whether this is the case
 BOOL CConsolePipe::IsConsoleAttached() {
-	// for NT, invalid handles are indicated by a NULL return
-	// for 9x on the other hand we get INVALID_HANDLE_VALUE
-	return (long)GetStdHandle(STD_ERROR_HANDLE) > 0;
+	HANDLE h = GetStdHandle(STD_ERROR_HANDLE);
+	return h != NULL && h != INVALID_HANDLE_VALUE;
 }
 
 // execute a command with a DOS command processor; see CPEXEC_xxx for return values
