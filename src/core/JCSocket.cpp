@@ -27,11 +27,12 @@ JCSocket::JCSocket()
 
   if (++m_RefCount == 1)
   {
-    ::WSAStartup(0x0101, &wd);
+    ::WSAStartup(0x0202, &wd);
   }
   memset(&m_Address, 0, sizeof(m_Address));
   memset(&m_FromAddress, 0, sizeof(m_FromAddress));
   m_hSocket = NULL;
+  m_ProtocolType = TCP;
 }
 
 
@@ -48,6 +49,9 @@ JCSocket::~JCSocket()
 
 bool JCSocket::Create( int af, ProtocolType type )
 {
+  m_ProtocolType = type;
+  m_Address.ss_family = af;
+
   switch (type) 
   {
     case TCP:
@@ -73,64 +77,60 @@ bool JCSocket::Create( int af, ProtocolType type )
 
 bool JCSocket::Connect( const char *host, int nPort )
 {
-  unsigned long ulAddr = 0;
-  hostent *pEnt = ::gethostbyname( host );
-  SOCKADDR_IN addr;
+  addrinfo hints, *res = NULL;
+  memset(&hints, 0, sizeof(hints));
+  hints.ai_family = m_Address.ss_family;
+  hints.ai_socktype = (m_ProtocolType == TCP) ? SOCK_STREAM : SOCK_DGRAM;
 
-  if( pEnt == 0 )
-  {
-    ulAddr = ::inet_addr( host );
+  char portStr[16];
+  sprintf(portStr, "%d", nPort);
 
-    if( ulAddr == INADDR_NONE )
-    {
-#ifdef _DEBUG
-      printf("Invalid address passed to JCSocket::Connect!");
-#endif
-      return false;
-    }
-    else
-    {
-      addr.sin_family = AF_INET;
-    }
-  }
-  else
-  {
-    memcpy( &ulAddr, pEnt->h_addr_list[0], sizeof( long ) );
-
-    addr.sin_family = pEnt->h_addrtype;
-  }
-
-  addr.sin_addr.s_addr = ulAddr;
-  addr.sin_port = ::htons( nPort );
-
-  memset( addr.sin_zero, 0, sizeof( addr.sin_zero ) );
-
-  if( ::connect( m_hSocket, (const sockaddr *)&addr, sizeof( SOCKADDR_IN ) ) == SOCKET_ERROR )
-  {
+  if (getaddrinfo(host, portStr, &hints, &res) != 0) {
     return false;
   }
-  else
-  {
-    return true;
+
+  bool connected = false;
+  for (addrinfo *p = res; p != NULL; p = p->ai_next) {
+    if (m_hSocket == INVALID_SOCKET || m_hSocket == NULL) {
+      m_hSocket = ::socket(p->ai_family, p->ai_socktype, p->ai_protocol);
+      if (m_hSocket == INVALID_SOCKET) continue;
+    }
+
+    if (::connect(m_hSocket, p->ai_addr, (int)p->ai_addrlen) != SOCKET_ERROR) {
+      memcpy(&m_Address, p->ai_addr, p->ai_addrlen);
+      connected = true;
+      break;
+    }
   }
+
+  freeaddrinfo(res);
+  return connected;
 }
 
 
 bool JCSocket::Bind(int nLocalPort, const char *address)
 {
-	m_Address.sin_addr.s_addr = ::htonl(address ? inet_addr(address) : INADDR_ANY);
-  m_Address.sin_family = AF_INET;
-  m_Address.sin_port = ::htons(nLocalPort);
-  memset(m_Address.sin_zero, 0, sizeof(m_Address.sin_zero));
+  addrinfo hints, *res = NULL;
+  memset(&hints, 0, sizeof(hints));
+  hints.ai_family = m_Address.ss_family;
+  hints.ai_socktype = (m_ProtocolType == TCP) ? SOCK_STREAM : SOCK_DGRAM;
+  hints.ai_flags = AI_PASSIVE;
 
-  if( ::bind( m_hSocket, (const sockaddr *)&m_Address, sizeof( SOCKADDR_IN ) ) == SOCKET_ERROR )
-  {
+  char portStr[16];
+  sprintf(portStr, "%d", nLocalPort);
+
+  if (getaddrinfo(address, portStr, &hints, &res) != 0) {
     return false;
   }
-  else
-  {
-    return true;
+
+  if (::bind(m_hSocket, res->ai_addr, (int)res->ai_addrlen) == SOCKET_ERROR) {
+    freeaddrinfo(res);
+    return false;
   }
+
+  memcpy(&m_Address, res->ai_addr, res->ai_addrlen);
+  freeaddrinfo(res);
+  return true;
 }
 
 
@@ -141,8 +141,8 @@ bool JCSocket::Accept( JCSocket *pSocket )
     return false;
   }
 
-  int len = sizeof( SOCKADDR_IN );
-  memset( &pSocket->m_Address, 0, sizeof( SOCKADDR_IN ) );
+  int len = sizeof( pSocket->m_Address );
+  memset( &pSocket->m_Address, 0, len );
 
   pSocket->m_hSocket = ::accept( m_hSocket, (sockaddr*)&pSocket->m_Address, &len );
 
@@ -152,6 +152,7 @@ bool JCSocket::Accept( JCSocket *pSocket )
   }
   else
   {
+    pSocket->m_ProtocolType = m_ProtocolType;
     return true;
   }
 }
@@ -239,4 +240,18 @@ bool JCSocket::Shutdown( int nHow )
 bool JCSocket::Close( void )
 {
   return ::closesocket( m_hSocket ) == SOCKET_ERROR ? false : true;
+}
+
+std::string JCSocket::GetIPAddress() const
+{
+  char ipAddress[NI_MAXHOST] = {0};
+  if (getnameinfo((struct sockaddr*)&m_Address, sizeof(m_Address), 
+                  ipAddress, sizeof(ipAddress), NULL, 0, NI_NUMERICHOST) == 0) {
+    std::string ipStr(ipAddress);
+    if (ipStr.rfind("::ffff:", 0) == 0) {
+      ipStr = ipStr.substr(7); // strip IPv4-mapped IPv6 prefix
+    }
+    return ipStr;
+  }
+  return "unknown";
 }

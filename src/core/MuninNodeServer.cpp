@@ -36,13 +36,18 @@ void *MuninNodeServer::Entry()
   //std::string bindAddress = g_Config.GetValue("MuninNode", "BindAddress", "");
 
   //the socket function creates our SOCKET  
-  if (!m_ServerSocket.Create()) {
-    return 0;
+  if (!m_ServerSocket.Create(AF_INET6)) {
+    // Fallback to IPv4
+    if (!m_ServerSocket.Create(AF_INET)) {
+      return 0;
+    }
+  } else {
+    // Enable dual-stack (IPv4 & IPv6)
+    int no = 0;
+    setsockopt(m_ServerSocket.m_hSocket, IPPROTO_IPV6, IPV6_V6ONLY, (char*)&no, sizeof(no));
   }
 
-  //bind links the socket we just created with the sockaddr_in 
-  //structure. Basically it connects the socket with 
-  //the local address and a specified port.
+  //bind links the socket we just created with the local address and a specified port.
   //If it returns non-zero quit, as this indicates error
   if (!m_ServerSocket.Bind(portNumber)) {
     return 0;
@@ -60,21 +65,19 @@ void *MuninNodeServer::Entry()
     // Wait for new client connection
     JCSocket *client = new JCSocket();
     if (m_ServerSocket.Accept(client)) {
-      // TODO: Add ip address matching, http://stackoverflow.com/questions/594112/matching-an-ip-to-a-cidr-mask-in-php5
-      const char *ipAddress = inet_ntoa(client->m_Address.sin_addr);
-      if ( !ipAddress )
-        ipAddress = "unknown address";
-        if (masterAddress == "*" || ipAddress == masterAddress) {
-          if (logConnections) {
-            _Module.LogEvent("Connection from %s", ipAddress);
-          }
-          // Start child thread to process client socket
-          MuninNodeClient *clientThread = new MuninNodeClient(client, this, &m_PluginManager);
-          clientThread->Run();
-        } else {
-          _Module.LogError("Rejecting connection from %s", ipAddress);
-          delete client;
+      std::string ipAddressStr = client->GetIPAddress();
+      const char *ipAddress = ipAddressStr.c_str();
+      if (masterAddress == "*" || ipAddress == masterAddress) {
+        if (logConnections) {
+          _Module.LogEvent("Connection from %s", ipAddress);
         }
+        // Start child thread to process client socket
+        MuninNodeClient *clientThread = new MuninNodeClient(client, this, &m_PluginManager);
+        clientThread->Run();
+      } else {
+        _Module.LogError("Rejecting connection from %s", ipAddress);
+        delete client;
+      }
     } else {
       delete client;
       break;

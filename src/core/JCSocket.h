@@ -26,8 +26,10 @@ public:
   virtual bool Close();
 
   SOCKET m_hSocket;
-  SOCKADDR_IN m_Address;
-  SOCKADDR_IN m_FromAddress;
+  SOCKADDR_STORAGE m_Address;
+  SOCKADDR_STORAGE m_FromAddress;
+  ProtocolType m_ProtocolType;
+  std::string GetIPAddress() const;
 private:
   static int m_RefCount;
 };
